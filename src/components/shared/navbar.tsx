@@ -35,6 +35,7 @@ import {
   TrendingDown,
   HeartPulse,
   ChevronDown,
+  Database,
   type LucideIcon,
 } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -143,7 +144,8 @@ const adminNav: NavItem[] = [
     label: "Jugadores",
     icon: Users,
     children: [
-      { href: "/entrenador/jugadores", label: "Data Jugadores", icon: Users },
+      { href: "/admin/jugadores", label: "Data Jugadores", icon: Database },
+      { href: "/entrenador/jugadores", label: "Fichas Jugadores", icon: Users },
       { href: "/entrenador/evaluaciones", label: "Evaluaciones", icon: Star },
       { href: "/entrenador/eval-fisicas", label: "Eval. Físicas", icon: Activity },
       { href: "/entrenador/convocatorias", label: "Convocatorias", icon: Send },
