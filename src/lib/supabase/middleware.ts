@@ -44,7 +44,10 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith("/recuperar") ||
     pathname.startsWith("/inscripcion");
 
-  if (!user && !isPublicPage) {
+  // La ruta valida su propio acceso (SYNC_SECRET o sesión admin)
+  const isSelfAuthApi = pathname === "/api/sync-datafutbol";
+
+  if (!user && !isPublicPage && !isSelfAuthApi) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);

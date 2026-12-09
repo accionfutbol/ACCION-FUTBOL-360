@@ -1,11 +1,36 @@
 import { createClient as createServerClient } from "@/lib/supabase/server";
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
+import { timingSafeEqual } from "crypto";
 
 const SPREADSHEET_ID = "196dXsAPdaJIQEnBV5ieI51kaGfWzhCxHCZJULN6np7M";
 const UNIFORMES_SPREADSHEET_ID = "1flSxbuqmOg_EUcjTbUAO-HWHcRHD5zoE_YvwE9m2yhw";
-const SHEET_RANGE = "Base!A4:BL1800";
+const SHEET_RANGE = "Base!A4:CA";
 const BATCH_SIZE = 200;
+
+// Columnas (0-based) de la hoja "Base" de DATA FUTBOL
+const COL = {
+  salto: 53, vel30m: 55, ift: 57, altura: 59, peso: 60, imc: 61, gc: 62, mm: 63,
+  notaTec: 64, notaFis: 65, notaAct: 66, promedio: 67,
+} as const;
+
+const FIS_KEYS = [
+  "salto", "velocidad_30m", "ift", "altura", "peso", "imc", "grasa_corporal", "masa_muscular",
+] as const;
+
+function secretValido(request: Request): boolean {
+  const secret = process.env.SYNC_SECRET;
+  const header = request.headers.get("authorization") ?? "";
+  if (!secret || !header.startsWith("Bearer ")) return false;
+  const a = Buffer.from(header.slice(7));
+  const b = Buffer.from(secret);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+function mismoValor(a: unknown, b: unknown): boolean {
+  if (a == null || b == null) return a == null && b == null;
+  return Math.abs(Number(a) - Number(b)) < 0.005;
+}
 
 const VALID_ESTADOS = ["ACTIVO", "FULL", "NEW", "LESIONADO", "DESACTIVADO", "BECADO"];
 
@@ -59,17 +84,20 @@ function normalizeEstadoMes(raw: string): string | null {
 
 export const maxDuration = 120;
 
-export async function POST() {
-  const supabaseAuth = await createServerClient();
-  const { data: { user } } = await supabaseAuth.auth.getUser();
-  if (!user) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
+export async function POST(request: Request) {
+  const porSecreto = secretValido(request);
+  if (!porSecreto) {
+    const supabaseAuth = await createServerClient();
+    const { data: { user } } = await supabaseAuth.auth.getUser();
+    if (!user) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 
-  const { data: profile } = await supabaseAuth
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-  if (profile?.role !== "admin") return NextResponse.json({ error: "Solo admin" }, { status: 403 });
+    const { data: profile } = await supabaseAuth
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+    if (profile?.role !== "admin") return NextResponse.json({ error: "Solo admin" }, { status: 403 });
+  }
 
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -207,30 +235,51 @@ export async function POST() {
     (data ?? []).forEach((j: any) => upsertedMap.set(j.rut, j.id));
   }
 
-  // --- Phase 3: Batch upsert eval_fisicas ---
+  // --- Phase 3: Batch upsert eval_fisicas (solo si cambiaron respecto al último registro) ---
   const today = new Date().toISOString().slice(0, 10);
   const evalFisicaBatch: Record<string, unknown>[] = [];
+  let fisicasSinCambios = 0;
+
+  const ultimaFisica = new Map<string, Record<string, unknown>>();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase
+      .from("eval_fisicas")
+      .select(`jugador_id, fecha, ${FIS_KEYS.join(", ")}`)
+      .order("fecha", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, from + 999);
+    if (error) { errors.push(`Lectura eval_fisicas: ${error.message}`); break; }
+    for (const r of (data ?? []) as unknown as Record<string, unknown>[]) {
+      const jid = r.jugador_id as string;
+      if (!ultimaFisica.has(jid)) ultimaFisica.set(jid, r);
+    }
+    if (!data || data.length < 1000) break;
+  }
 
   for (const [rut, jugadorId] of upsertedMap) {
     const rowIdx = rutToRowIdx.get(rut);
     if (rowIdx == null) continue;
     const row = rows[rowIdx];
 
-    const salto = parseNum(row[53] || "");
-    const vel30m = parseNum(row[55] || "");
-    const ift = parseNum(row[57] || "");
-    const altura = parseNum(row[59] || "");
-    const peso = parseNum(row[60] || "");
-    const imc = parseNum(row[61] || "");
-    const gc = parseNum(row[62] || "");
+    const rec: Record<string, number | null> = {
+      salto: parseNum(row[COL.salto] || ""),
+      velocidad_30m: parseNum(row[COL.vel30m] || ""),
+      ift: parseNum(row[COL.ift] || ""),
+      altura: parseNum(row[COL.altura] || ""),
+      peso: parseNum(row[COL.peso] || ""),
+      imc: parseNum(row[COL.imc] || ""),
+      grasa_corporal: parseNum(row[COL.gc] || ""),
+      masa_muscular: parseNum(row[COL.mm] || ""),
+    };
 
-    if (salto != null || vel30m != null || ift != null || altura != null || peso != null) {
-      evalFisicaBatch.push({
-        jugador_id: jugadorId,
-        fecha: today,
-        salto, velocidad_30m: vel30m, ift, altura, peso, imc, grasa_corporal: gc,
-      });
+    if (rec.salto == null && rec.velocidad_30m == null && rec.ift == null && rec.altura == null && rec.peso == null) continue;
+
+    const prev = ultimaFisica.get(jugadorId);
+    if (prev && FIS_KEYS.every((k) => mismoValor(prev[k], rec[k]))) {
+      fisicasSinCambios++;
+      continue;
     }
+    evalFisicaBatch.push({ jugador_id: jugadorId, fecha: today, ...rec });
   }
 
   for (let i = 0; i < evalFisicaBatch.length; i += BATCH_SIZE) {
@@ -251,10 +300,10 @@ export async function POST() {
     if (rowIdx == null) continue;
     const row = rows[rowIdx];
 
-    const notaTec = clampNota(parseNum(row[63] || ""));
-    const notaFis = clampNota(parseNum(row[64] || ""));
-    const notaAct = clampNota(parseNum(row[65] || ""));
-    let promedio = clampNota(parseNum(row[66] || ""));
+    const notaTec = clampNota(parseNum(row[COL.notaTec] || ""));
+    const notaFis = clampNota(parseNum(row[COL.notaFis] || ""));
+    const notaAct = clampNota(parseNum(row[COL.notaAct] || ""));
+    let promedio = clampNota(parseNum(row[COL.promedio] || ""));
     if (promedio == null) {
       const vals = [notaTec, notaFis, notaAct].filter((v): v is number => v != null);
       if (vals.length > 0) {
@@ -289,15 +338,23 @@ export async function POST() {
     const uniData = uniRes.ok ? await uniRes.json() : { values: [] };
     const uniRows: string[][] = uniData.values || [];
 
-    const { data: existingUnis } = await supabase
-      .from("uniformes")
-      .select("jugador_id, tipo")
-      .limit(10000);
-
+    // PostgREST limita cada respuesta a 1000 filas: hay que paginar
     const existingSet = new Set<string>();
-    (existingUnis ?? []).forEach((u: any) => {
-      existingSet.add(`${u.jugador_id}||${u.tipo}`);
-    });
+    let lecturaUniformesOk = true;
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase
+        .from("uniformes")
+        .select("jugador_id, tipo")
+        .order("id", { ascending: true })
+        .range(from, from + 999);
+      if (error) {
+        errors.push(`Lectura uniformes: ${error.message}`);
+        lecturaUniformesOk = false;
+        break;
+      }
+      (data ?? []).forEach((u) => existingSet.add(`${u.jugador_id}||${u.tipo}`));
+      if (!data || data.length < 1000) break;
+    }
 
     // CONSOLIDADO cols (offset from B): 0=RUT, 7=TALLA, 9=POLERONES, 10=NEGRO, 11=ROSADO
     const UNI_COLS: { col: number; tipo: string }[] = [
@@ -333,6 +390,7 @@ export async function POST() {
       }
     }
 
+    if (!lecturaUniformesOk) uniformeBatch.length = 0;
     for (let i = 0; i < uniformeBatch.length; i += BATCH_SIZE) {
       const chunk = uniformeBatch.slice(i, i + BATCH_SIZE);
       const { error } = await supabase.from("uniformes").insert(chunk);
@@ -352,7 +410,9 @@ export async function POST() {
     duplicados: jugadorBatch.length - dedupBatch.length,
     errores: errors.length,
     detalle_errores: errors.slice(0, 50),
+    origen: porSecreto ? "automatico" : "admin",
     eval_fisicas: evalFisicaBatch.length,
+    eval_fisicas_sin_cambios: fisicasSinCambios,
     evaluaciones: evalBatch.length,
     uniformes: uniformeCount,
     uniformes_tabla_existe: uniformeTableExists,
