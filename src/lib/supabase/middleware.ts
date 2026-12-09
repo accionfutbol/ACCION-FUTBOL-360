@@ -44,7 +44,7 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith("/recuperar") ||
     pathname.startsWith("/inscripcion");
 
-  // La ruta valida su propio acceso (SYNC_SECRET o sesión admin)
+  // La ruta valida su propio acceso (token de Google del activador o sesión admin)
   const isSelfAuthApi = pathname === "/api/sync-datafutbol";
 
   if (!user && !isPublicPage && !isSelfAuthApi) {

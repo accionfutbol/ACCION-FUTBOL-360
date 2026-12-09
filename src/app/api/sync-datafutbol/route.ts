@@ -1,7 +1,6 @@
 import { createClient as createServerClient } from "@/lib/supabase/server";
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
-import { timingSafeEqual } from "crypto";
 
 const SPREADSHEET_ID = "196dXsAPdaJIQEnBV5ieI51kaGfWzhCxHCZJULN6np7M";
 const UNIFORMES_SPREADSHEET_ID = "1flSxbuqmOg_EUcjTbUAO-HWHcRHD5zoE_YvwE9m2yhw";
@@ -18,13 +17,28 @@ const FIS_KEYS = [
   "salto", "velocidad_30m", "ift", "altura", "peso", "imc", "grasa_corporal", "masa_muscular",
 ] as const;
 
-function secretValido(request: Request): boolean {
-  const secret = process.env.SYNC_SECRET;
+// Activador horario del proyecto Apps Script "SYNC 360" (cuenta informacion@)
+const SYNC_EMAIL = "informacion@accionfutbol.cl";
+const SYNC_AUD = "559484817692-ulslk3cv4iki97fqp21k4m200gjkchhu.apps.googleusercontent.com";
+
+async function identidadGoogleValida(request: Request): Promise<boolean> {
   const header = request.headers.get("authorization") ?? "";
-  if (!secret || !header.startsWith("Bearer ")) return false;
-  const a = Buffer.from(header.slice(7));
-  const b = Buffer.from(secret);
-  return a.length === b.length && timingSafeEqual(a, b);
+  if (!header.startsWith("Bearer ")) return false;
+  const token = header.slice(7);
+  if (token.split(".").length !== 3) return false;
+  // tokeninfo valida firma y expiración del token de Google
+  const res = await fetch(
+    `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(token)}`,
+    { cache: "no-store" }
+  );
+  if (!res.ok) return false;
+  const info = await res.json();
+  return (
+    (info.iss === "https://accounts.google.com" || info.iss === "accounts.google.com") &&
+    info.aud === SYNC_AUD &&
+    info.email === SYNC_EMAIL &&
+    info.email_verified === "true"
+  );
 }
 
 function mismoValor(a: unknown, b: unknown): boolean {
@@ -85,8 +99,8 @@ function normalizeEstadoMes(raw: string): string | null {
 export const maxDuration = 120;
 
 export async function POST(request: Request) {
-  const porSecreto = secretValido(request);
-  if (!porSecreto) {
+  const porActivador = await identidadGoogleValida(request);
+  if (!porActivador) {
     const supabaseAuth = await createServerClient();
     const { data: { user } } = await supabaseAuth.auth.getUser();
     if (!user) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
@@ -410,7 +424,7 @@ export async function POST(request: Request) {
     duplicados: jugadorBatch.length - dedupBatch.length,
     errores: errors.length,
     detalle_errores: errors.slice(0, 50),
-    origen: porSecreto ? "automatico" : "admin",
+    origen: porActivador ? "automatico" : "admin",
     eval_fisicas: evalFisicaBatch.length,
     eval_fisicas_sin_cambios: fisicasSinCambios,
     evaluaciones: evalBatch.length,
