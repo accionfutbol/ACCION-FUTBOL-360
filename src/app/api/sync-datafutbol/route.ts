@@ -118,17 +118,31 @@ export async function POST(request: Request) {
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   );
 
+  // El activador SYNC 360 lee las planillas como informacion@ y envía los valores
+  // (las planillas no necesitan estar compartidas por enlace).
+  // El botón admin solo funciona mientras la planilla siga siendo pública.
   const apiKey = process.env.GOOGLE_API_KEY;
-  if (!apiKey) return NextResponse.json({ error: "GOOGLE_API_KEY no configurada" }, { status: 500 });
-
-  const url = `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${encodeURIComponent(SHEET_RANGE)}?key=${apiKey}`;
-  const sheetsRes = await fetch(url);
-  if (!sheetsRes.ok) {
-    const text = await sheetsRes.text();
-    return NextResponse.json({ error: "Error leyendo Google Sheets", detail: text }, { status: 502 });
+  let rows: string[][];
+  let uniRowsEnviadas: string[][] | null = null;
+  if (porActivador) {
+    const body = await request.json().catch(() => null);
+    if (!body || !Array.isArray(body.base) || !body.base.every(Array.isArray)) {
+      return NextResponse.json({ error: "Faltan los datos de la planilla en la solicitud" }, { status: 400 });
+    }
+    rows = body.base;
+    uniRowsEnviadas = Array.isArray(body.uniformes) ? body.uniformes.filter(Array.isArray) : [];
+  } else {
+    if (!apiKey) return NextResponse.json({ error: "GOOGLE_API_KEY no configurada" }, { status: 500 });
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${encodeURIComponent(SHEET_RANGE)}?key=${apiKey}`;
+    const sheetsRes = await fetch(url);
+    if (!sheetsRes.ok) {
+      return NextResponse.json({
+        error: "La planilla DATA FUTBOL es privada: la sincronización corre sola cada hora (Apps Script SYNC 360). Para forzarla, ejecuta sync360 en ese proyecto.",
+      }, { status: 409 });
+    }
+    const sheetsData = await sheetsRes.json();
+    rows = sheetsData.values || [];
   }
-  const sheetsData = await sheetsRes.json();
-  const rows: string[][] = sheetsData.values || [];
 
   if (rows.length === 0) {
     return NextResponse.json({ error: "Sin datos en la planilla" }, { status: 400 });
@@ -347,10 +361,15 @@ export async function POST(request: Request) {
   const uniformeTableExists = !uniTableCheck?.message?.includes("Could not find");
 
   if (uniformeTableExists) {
-    const uniUrl = `https://sheets.googleapis.com/v4/spreadsheets/${UNIFORMES_SPREADSHEET_ID}/values/${encodeURIComponent("CONSOLIDADO!B2:M1000")}?key=${apiKey}`;
-    const uniRes = await fetch(uniUrl);
-    const uniData = uniRes.ok ? await uniRes.json() : { values: [] };
-    const uniRows: string[][] = uniData.values || [];
+    let uniRows: string[][] = [];
+    if (uniRowsEnviadas) {
+      uniRows = uniRowsEnviadas;
+    } else if (apiKey) {
+      const uniUrl = `https://sheets.googleapis.com/v4/spreadsheets/${UNIFORMES_SPREADSHEET_ID}/values/${encodeURIComponent("CONSOLIDADO!B2:M1000")}?key=${apiKey}`;
+      const uniRes = await fetch(uniUrl);
+      const uniData = uniRes.ok ? await uniRes.json() : { values: [] };
+      uniRows = uniData.values || [];
+    }
 
     // PostgREST limita cada respuesta a 1000 filas: hay que paginar
     const existingSet = new Set<string>();
@@ -425,6 +444,7 @@ export async function POST(request: Request) {
     errores: errors.length,
     detalle_errores: errors.slice(0, 50),
     origen: porActivador ? "automatico" : "admin",
+    fuente: porActivador ? "apps-script" : "planilla-publica",
     eval_fisicas: evalFisicaBatch.length,
     eval_fisicas_sin_cambios: fisicasSinCambios,
     evaluaciones: evalBatch.length,
