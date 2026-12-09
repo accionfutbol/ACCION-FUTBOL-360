@@ -336,7 +336,7 @@ export function Sidebar({ role, nombre }: { role: UserRole; nombre: string }) {
     <>
       {/* ── Desktop sidebar ── */}
       <aside className="hidden md:flex fixed inset-y-0 left-0 z-40 w-56 flex-col border-r border-sidebar-border bg-sidebar">
-        <div className="flex h-16 items-center gap-3 border-b border-sidebar-border px-4">
+        <Link href="/" className="flex h-16 items-center gap-3 border-b border-sidebar-border px-4">
           <Image
             src="/logo-af.jpg"
             alt="Acción Fútbol"
@@ -344,10 +344,10 @@ export function Sidebar({ role, nombre }: { role: UserRole; nombre: string }) {
             height={36}
             className="rounded"
           />
-          <span className="text-sm font-bold text-sidebar-foreground">
-            Acción Fútbol
+          <span className="font-display text-xl leading-none text-sidebar-foreground">
+            Acción Fútbol <span className="text-primary">360</span>
           </span>
-        </div>
+        </Link>
 
         {navContent}
 
@@ -366,7 +366,7 @@ export function Sidebar({ role, nombre }: { role: UserRole; nombre: string }) {
       </aside>
 
       {/* ── Mobile: top bar + drawer ── */}
-      <header className="sticky top-0 z-50 flex h-14 items-center justify-between border-b border-border bg-card/90 px-4 backdrop-blur-md md:hidden">
+      <header className="sticky top-0 z-50 flex h-14 items-center justify-between border-b border-border bg-[#0a0a0a]/95 px-4 backdrop-blur-md md:hidden">
         <Link href="/" className="flex items-center gap-2">
           <Image
             src="/logo-af.jpg"
@@ -375,7 +375,9 @@ export function Sidebar({ role, nombre }: { role: UserRole; nombre: string }) {
             height={28}
             className="rounded"
           />
-          <span className="text-sm font-bold">Acción Fútbol</span>
+          <span className="font-display text-lg leading-none">
+            Acción Fútbol <span className="text-primary">360</span>
+          </span>
         </Link>
         <Button
           variant="ghost"
@@ -413,8 +415,8 @@ export function Sidebar({ role, nombre }: { role: UserRole; nombre: string }) {
               height={28}
               className="rounded"
             />
-            <span className="text-sm font-bold text-sidebar-foreground">
-              Acción Fútbol
+            <span className="font-display text-lg leading-none text-sidebar-foreground">
+              Acción Fútbol <span className="text-primary">360</span>
             </span>
           </div>
           <Button

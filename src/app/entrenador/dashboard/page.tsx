@@ -667,7 +667,7 @@ export default function DashboardPage() {
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
               <XAxis type="number" domain={[0, 100]} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} tickFormatter={(v: number) => `${v}%`} />
               <YAxis type="category" dataKey="nombre" width={110} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
-              <Tooltip formatter={(value: any) => `${value}%`} contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }} />
+              <Tooltip formatter={(value: any) => `${value}%`} contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
               <Bar dataKey="pct" name="% Asistencia" radius={[0, 6, 6, 0]}>
                 {asistenciaPorCategoria.map((entry, i) => (
                   <Cell key={i} fill={entry.pct >= 80 ? "#10b981" : entry.pct >= 60 ? "#f59e0b" : "#ef4444"} />
@@ -741,7 +741,7 @@ export default function DashboardPage() {
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
               <XAxis dataKey="mes" tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
               <YAxis tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} />
-              <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }} />
+              <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
               <Legend wrapperStyle={{ fontSize: 11 }} />
               <Bar dataKey="ingresos" name="Ingresos" fill="#10b981" radius={[4, 4, 0, 0]} />
               <Bar dataKey="salidas" name="Salidas" fill="#ef4444" radius={[4, 4, 0, 0]} />

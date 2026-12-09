@@ -196,16 +196,16 @@ export default function ApoderadoEvaluacionesPage() {
                       {radarTec.some((r) => r.value > 0) && (
                         <ResponsiveContainer width="100%" height={220}>
                           <RadarChart data={radarTec} cx="50%" cy="50%" outerRadius="70%">
-                            <PolarGrid stroke="hsl(var(--border))" />
+                            <PolarGrid stroke="var(--border)" />
                             <PolarAngleAxis
                               dataKey="metric"
-                              tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+                              tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
                             />
                             <PolarRadiusAxis
                               angle={90}
                               domain={[0, 7]}
                               tickCount={4}
-                              tick={{ fontSize: 9, fill: "hsl(var(--muted-foreground))" }}
+                              tick={{ fontSize: 9, fill: "var(--muted-foreground)" }}
                             />
                             <Radar
                               name="Nota"
@@ -217,8 +217,8 @@ export default function ApoderadoEvaluacionesPage() {
                             />
                             <Tooltip
                               contentStyle={{
-                                background: "hsl(var(--card))",
-                                border: "1px solid hsl(var(--border))",
+                                background: "var(--card)",
+                                border: "1px solid var(--border)",
                                 borderRadius: 8,
                                 fontSize: 12,
                               }}
@@ -352,10 +352,10 @@ export default function ApoderadoEvaluacionesPage() {
                     <CardContent>
                       <ResponsiveContainer width="100%" height={250}>
                         <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="70%">
-                          <PolarGrid stroke="hsl(var(--border))" />
+                          <PolarGrid stroke="var(--border)" />
                           <PolarAngleAxis
                             dataKey="metric"
-                            tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+                            tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
                           />
                           <PolarRadiusAxis
                             angle={90}
@@ -373,8 +373,8 @@ export default function ApoderadoEvaluacionesPage() {
                           />
                           <Tooltip
                             contentStyle={{
-                              background: "hsl(var(--card))",
-                              border: "1px solid hsl(var(--border))",
+                              background: "var(--card)",
+                              border: "1px solid var(--border)",
                               borderRadius: 8,
                               fontSize: 12,
                             }}

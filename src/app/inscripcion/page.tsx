@@ -118,7 +118,9 @@ export default function InscripcionPublica() {
         <div className="flex flex-col items-center gap-3 pt-6">
           <Image src="/logo-af.jpg" alt="Acción Fútbol" width={56} height={56} className="rounded-lg" />
           <div className="text-center">
-            <h1 className="text-2xl font-bold">Inscripción Online</h1>
+            <h1 className="font-display text-5xl leading-none">
+              Inscripción <span className="text-primary">online</span>
+            </h1>
             <p className="text-sm text-muted-foreground">Academia Acción Fútbol</p>
           </div>
         </div>

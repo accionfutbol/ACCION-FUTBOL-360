@@ -88,18 +88,18 @@ const TIPOS = ["PRO", "ADULTO", "RECREATIVO"];
 const PAGE_SIZE = 50;
 
 const estadoStyle: Record<string, string> = {
-  ACTIVO: "bg-emerald-100 text-emerald-700 border-emerald-200",
-  FULL: "bg-emerald-100 text-emerald-700 border-emerald-200",
-  NEW: "bg-blue-100 text-blue-700 border-blue-200",
-  LESIONADO: "bg-red-100 text-red-700 border-red-200",
-  DESACTIVADO: "bg-zinc-100 text-zinc-600 border-zinc-200",
-  BECADO: "bg-purple-100 text-purple-700 border-purple-200",
+  ACTIVO: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+  FULL: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+  NEW: "bg-blue-500/15 text-blue-400 border-blue-500/30",
+  LESIONADO: "bg-red-500/15 text-red-400 border-red-500/30",
+  DESACTIVADO: "bg-zinc-500/15 text-zinc-400 border-zinc-500/30",
+  BECADO: "bg-purple-500/15 text-purple-400 border-purple-500/30",
 };
 
 const estadoMesStyle: Record<string, string> = {
-  SEGURO: "bg-emerald-100 text-emerald-700 border-emerald-200",
-  INSEGURO: "bg-amber-100 text-amber-700 border-amber-200",
-  OUT: "bg-red-100 text-red-700 border-red-200",
+  SEGURO: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+  INSEGURO: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+  OUT: "bg-red-500/15 text-red-400 border-red-500/30",
 };
 
 function calcularEdad(fechaNac: string | null): number | null {
@@ -580,7 +580,7 @@ export default function AdminJugadoresPage() {
                       <TableCell className="text-center">
                         {j.numero_morosidad != null ? (
                           <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
-                            j.numero_morosidad > 0 ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-700"
+                            j.numero_morosidad > 0 ? "bg-red-500/15 text-red-400" : "bg-emerald-500/15 text-emerald-400"
                           }`}>
                             {j.numero_morosidad}
                           </span>

@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Image from "next/image";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -39,33 +39,46 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center p-4">
-      {/* Fondo con gradiente deportivo */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460]" />
-      <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")" }} />
-
-      {/* Acento magenta sutil */}
-      <div className="absolute left-1/2 top-1/3 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#e0267e]/20 blur-[120px]" />
+    <div className="relative flex min-h-screen items-center justify-center bg-[#0a0a0a] p-4">
+      {/* Foto de fondo con velo oscuro, como la portada */}
+      <Image
+        src="/img/control.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-[center_30%]"
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/80 to-[#0a0a0a]" />
+      <div className="absolute left-1/2 top-1/3 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ff2e93]/20 blur-[120px]" />
 
       <div className="relative z-10 w-full max-w-sm">
+        <Link
+          href="/"
+          className="mb-4 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-white/50 transition-colors hover:text-white"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Inicio
+        </Link>
+
         {/* Card */}
-        <div className="rounded-2xl border border-white/10 bg-white/[0.07] p-8 shadow-2xl backdrop-blur-xl">
-          <div className="mb-6 text-center">
-            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-white/10 shadow-lg">
-              <Image
-                src="/logo-af.jpg"
-                alt="Acción Fútbol"
-                width={56}
-                height={56}
-                className="rounded-xl"
-                priority
-              />
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">
-              Acción Fútbol
+        <div className="rounded-3xl border border-white/10 bg-[#121212]/85 p-8 shadow-2xl backdrop-blur-xl">
+          <div className="mb-7 text-center">
+            <Image
+              src="/logo-af.jpg"
+              alt="Acción Fútbol"
+              width={84}
+              height={84}
+              className="mx-auto rounded-2xl drop-shadow-[0_0_24px_rgba(255,46,147,0.35)]"
+              priority
+            />
+            <span className="mt-5 inline-block rounded-full bg-[#ff2e93] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-white">
+              Plataforma de gestión
+            </span>
+            <h1 className="font-display mt-3 text-5xl leading-none text-white">
+              Acción Fútbol <span className="text-[#ff2e93]">360</span>
             </h1>
-            <p className="mt-1 text-sm text-white/50">
-              Ingresa a tu cuenta
+            <p className="mt-2 text-sm text-white/55">
+              Ingresa con tu cuenta
             </p>
           </div>
 
@@ -82,7 +95,7 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 autoComplete="email"
-                className="border-white/10 bg-white/[0.06] text-white placeholder:text-white/30 focus:border-[#e0267e]/50 focus:ring-[#e0267e]/20"
+                className="border-white/10 bg-white/[0.06] text-white placeholder:text-white/30 focus:border-[#ff2e93]/50 focus:ring-[#ff2e93]/20"
               />
             </div>
             <div className="space-y-1.5">
@@ -96,7 +109,7 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 autoComplete="current-password"
-                className="border-white/10 bg-white/[0.06] text-white placeholder:text-white/30 focus:border-[#e0267e]/50 focus:ring-[#e0267e]/20"
+                className="border-white/10 bg-white/[0.06] text-white placeholder:text-white/30 focus:border-[#ff2e93]/50 focus:ring-[#ff2e93]/20"
               />
             </div>
             {error && (
@@ -106,7 +119,7 @@ export default function LoginPage() {
             )}
             <Button
               type="submit"
-              className="w-full rounded-xl bg-[#e0267e] py-5 text-sm font-semibold text-white shadow-lg shadow-[#e0267e]/25 transition-all hover:bg-[#c91f6e] hover:shadow-[#e0267e]/40 active:scale-[0.98]"
+              className="btn-pill btn-pill-primary h-auto w-full"
               disabled={loading}
             >
               {loading ? (
@@ -135,7 +148,7 @@ export default function LoginPage() {
             ¿Quieres inscribir a tu hijo?{" "}
             <Link
               href="/inscripcion"
-              className="font-medium text-[#e0267e]/80 hover:text-[#e0267e] transition-colors"
+              className="font-medium text-[#ff2e93]/80 hover:text-[#ff2e93] transition-colors"
             >
               Inscripción online
             </Link>

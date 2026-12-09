@@ -81,9 +81,9 @@ const ESTADO_LABELS: Record<EstadoConvocatoria, string> = {
   NO_CITADO: "—",
 };
 const ESTADO_COLORS: Record<EstadoConvocatoria, string> = {
-  TITULAR: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30",
-  SUPLENTE: "bg-blue-500/15 text-blue-600 border-blue-500/30",
-  INGRESO: "bg-yellow-500/15 text-yellow-700 border-yellow-500/30",
+  TITULAR: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+  SUPLENTE: "bg-blue-500/15 text-blue-400 border-blue-500/30",
+  INGRESO: "bg-yellow-500/15 text-yellow-400 border-yellow-500/30",
   NO_CITADO: "bg-muted text-muted-foreground border-border",
 };
 

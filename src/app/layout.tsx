@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat } from "next/font/google";
+import { Bebas_Neue, Montserrat } from "next/font/google";
 import "./globals.css";
 
 const montserrat = Montserrat({
@@ -7,9 +7,15 @@ const montserrat = Montserrat({
   subsets: ["latin"],
 });
 
+const bebas = Bebas_Neue({
+  variable: "--font-bebas",
+  weight: "400",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
   title: "Acción Fútbol",
-  description: "Plataforma de gestión — Academia Acción Fútbol",
+  description: "Plataforma de gestión 360 — Academia Profesional de Fútbol Acción Fútbol, Santiago, Chile",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -29,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="es"
-      className={`${montserrat.variable} light h-full antialiased`}
+      className={`${montserrat.variable} ${bebas.variable} dark h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         {children}

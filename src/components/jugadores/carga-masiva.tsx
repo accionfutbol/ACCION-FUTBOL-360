@@ -328,7 +328,7 @@ export function CargaMasiva({
                   <p className="text-[11px] text-muted-foreground">Total filas</p>
                 </div>
                 <div className="flex-1 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-center">
-                  <p className="text-2xl font-bold text-emerald-600">{valid.length}</p>
+                  <p className="text-2xl font-bold text-emerald-400">{valid.length}</p>
                   <p className="text-[11px] text-emerald-600/70">Válidas</p>
                 </div>
                 {invalid.length > 0 && (
@@ -363,7 +363,7 @@ export function CargaMasiva({
                               <AlertTriangle className="h-3 w-3" /> {row.error}
                             </span>
                           ) : (
-                            <span className="text-emerald-600">OK</span>
+                            <span className="text-emerald-400">OK</span>
                           )}
                         </td>
                         <td className="px-2 py-1.5">

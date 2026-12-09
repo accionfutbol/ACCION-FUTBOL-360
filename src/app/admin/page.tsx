@@ -295,7 +295,7 @@ export default function AdminDashboard() {
       </div>
 
       {syncResult && (
-        <div className={`rounded-xl border p-3 text-xs ${syncResult.startsWith("Error") ? "border-red-300 bg-red-50 text-red-600" : "border-emerald-300 bg-emerald-50 text-emerald-600"}`}>
+        <div className={`rounded-xl border p-3 text-xs ${syncResult.startsWith("Error") ? "border-red-500/30 bg-red-500/10 text-red-400" : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"}`}>
           {syncResult}
         </div>
       )}
@@ -313,24 +313,24 @@ export default function AdminDashboard() {
           icon={UserCheck}
           label="Activos"
           value={stats.activos}
-          accent="bg-emerald-50 text-emerald-600"
-          iconBg="bg-emerald-100"
+          accent="bg-emerald-500/10 text-emerald-400"
+          iconBg="bg-emerald-500/15"
           subtitle={`${retencion}% retención`}
         />
         <KPICard
           icon={AlertCircle}
           label="Pagos atrasados"
           value={stats.morosos}
-          accent="bg-red-50 text-red-600"
-          iconBg="bg-red-100"
+          accent="bg-red-500/10 text-red-400"
+          iconBg="bg-red-500/15"
           alert={stats.morosos > 0}
         />
         <KPICard
           icon={Trophy}
           label="Partidos (mes)"
           value={stats.partidosMes}
-          accent="bg-amber-50 text-amber-600"
-          iconBg="bg-amber-100"
+          accent="bg-amber-500/10 text-amber-400"
+          iconBg="bg-amber-500/15"
         />
       </div>
 
@@ -340,37 +340,37 @@ export default function AdminDashboard() {
           icon={MapPin}
           label="Categorías"
           value={stats.totalCategorias}
-          accent="bg-blue-50 text-blue-600"
-          iconBg="bg-blue-100"
+          accent="bg-blue-500/10 text-blue-400"
+          iconBg="bg-blue-500/15"
         />
         <KPICard
           icon={UserCog}
           label="Entrenadores"
           value={stats.totalEntrenadores}
-          accent="bg-violet-50 text-violet-600"
-          iconBg="bg-violet-100"
+          accent="bg-violet-500/10 text-violet-400"
+          iconBg="bg-violet-500/15"
         />
         <KPICard
           icon={Activity}
           label="Asistencia"
           value={stats.asistenciaPromedio}
-          accent="bg-cyan-50 text-cyan-600"
-          iconBg="bg-cyan-100"
+          accent="bg-cyan-500/10 text-cyan-400"
+          iconBg="bg-cyan-500/15"
           subtitle="% presentes"
         />
         <KPICard
           icon={UserPlus}
           label="Inscripciones"
           value={stats.inscripcionesPendientes}
-          accent="bg-amber-50 text-amber-600"
-          iconBg="bg-amber-100"
+          accent="bg-amber-500/10 text-amber-400"
+          iconBg="bg-amber-500/15"
           href="/admin/inscripciones"
           subtitle="pendientes"
         />
       </div>
 
       {/* ── Ingreso mensual: Hero Card ── */}
-      <div className="animate-fade-in-up-delay-3 relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 p-6 text-white shadow-lg shadow-emerald-500/20">
+      <div className="animate-fade-in-up-delay-3 relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#ff2e93] to-[#c70f6e] p-6 text-white shadow-lg shadow-[#ff2e93]/20">
         <div className="absolute -right-4 -top-4 h-24 w-24 rounded-full bg-white/10 blur-2xl" />
         <div className="absolute bottom-2 right-16 h-16 w-16 rounded-full bg-white/5 blur-xl" />
         <div className="relative flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -413,25 +413,25 @@ export default function AdminDashboard() {
             ) : (
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={sedeData} layout="vertical" margin={{ left: 0, right: 12 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" horizontal={false} />
-                  <XAxis type="number" tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
+                  <XAxis type="number" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
                   <YAxis
                     dataKey="nombre"
                     type="category"
                     width={100}
-                    tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+                    tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
                   />
                   <Tooltip
                     contentStyle={{
-                      background: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
+                      background: "var(--card)",
+                      border: "1px solid var(--border)",
                       borderRadius: 12,
                       fontSize: 12,
                       boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
                     }}
                   />
                   <Bar dataKey="activos" name="Activos" fill="#10b981" radius={[0, 6, 6, 0]} />
-                  <Bar dataKey="jugadores" name="Total" fill="hsl(var(--primary))" radius={[0, 6, 6, 0]} opacity={0.3} />
+                  <Bar dataKey="jugadores" name="Total" fill="var(--primary)" radius={[0, 6, 6, 0]} opacity={0.3} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -473,8 +473,8 @@ export default function AdminDashboard() {
                     </Pie>
                     <Tooltip
                       contentStyle={{
-                        background: "hsl(var(--card))",
-                        border: "1px solid hsl(var(--border))",
+                        background: "var(--card)",
+                        border: "1px solid var(--border)",
                         borderRadius: 12,
                         fontSize: 12,
                         boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
@@ -504,8 +504,8 @@ export default function AdminDashboard() {
       <Card className="overflow-hidden rounded-2xl border-0 shadow-sm">
         <CardHeader className="border-b border-border/50 bg-muted/30 pb-3">
           <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-100">
-              <DollarSign className="h-3.5 w-3.5 text-emerald-600" />
+            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-500/15">
+              <DollarSign className="h-3.5 w-3.5 text-emerald-400" />
             </div>
             Tendencia de pagos
             <span className="text-xs font-normal text-muted-foreground">(últimos 6 meses)</span>
@@ -517,13 +517,13 @@ export default function AdminDashboard() {
           ) : (
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={pagoData} margin={{ left: 0, right: 12, top: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="mes" tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
-                <YAxis tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis dataKey="mes" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
                 <Tooltip
                   contentStyle={{
-                    background: "hsl(var(--card))",
-                    border: "1px solid hsl(var(--border))",
+                    background: "var(--card)",
+                    border: "1px solid var(--border)",
                     borderRadius: 12,
                     fontSize: 12,
                     boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
@@ -569,10 +569,10 @@ export default function AdminDashboard() {
                     <Badge
                       className={`rounded-lg text-[10px] font-semibold ${
                         insc.estado === "PENDIENTE"
-                          ? "bg-amber-100 text-amber-700 hover:bg-amber-100"
+                          ? "bg-amber-500/15 text-amber-400 hover:bg-amber-500/15"
                           : insc.estado === "APROBADA"
-                          ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-100"
-                          : "bg-red-100 text-red-700 hover:bg-red-100"
+                          ? "bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/15"
+                          : "bg-red-500/15 text-red-400 hover:bg-red-500/15"
                       }`}
                     >
                       {insc.estado === "PENDIENTE" && <Clock className="mr-1 h-3 w-3" />}
@@ -594,12 +594,12 @@ export default function AdminDashboard() {
             <h2 className="text-sm font-semibold">Accesos rápidos</h2>
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
-            <QuickLink href="/admin/pagos" icon={DollarSign} title="Gestión de Pagos" desc="Registrar pagos, ver morosos" color="bg-emerald-100 text-emerald-600" />
+            <QuickLink href="/admin/pagos" icon={DollarSign} title="Gestión de Pagos" desc="Registrar pagos, ver morosos" color="bg-emerald-500/15 text-emerald-400" />
             <QuickLink href="/entrenador/jugadores" icon={Users} title="Data Jugadores" desc="Buscar, fichas completas" color="bg-primary/10 text-primary" />
-            <QuickLink href="/admin/sedes" icon={MapPin} title="Sedes y Categorías" desc="Administrar sedes" color="bg-blue-100 text-blue-600" />
-            <QuickLink href="/admin/usuarios" icon={UserCog} title="Usuarios" desc="Perfiles, roles" color="bg-violet-100 text-violet-600" />
-            <QuickLink href="/admin/inscripciones" icon={UserPlus} title="Inscripciones" desc="Revisar pendientes" color="bg-amber-100 text-amber-600" />
-            <QuickLink href="/admin/reportes" icon={FileSpreadsheet} title="Reportes" desc="Exportar datos CSV" color="bg-cyan-100 text-cyan-600" />
+            <QuickLink href="/admin/sedes" icon={MapPin} title="Sedes y Categorías" desc="Administrar sedes" color="bg-blue-500/15 text-blue-400" />
+            <QuickLink href="/admin/usuarios" icon={UserCog} title="Usuarios" desc="Perfiles, roles" color="bg-violet-500/15 text-violet-400" />
+            <QuickLink href="/admin/inscripciones" icon={UserPlus} title="Inscripciones" desc="Revisar pendientes" color="bg-amber-500/15 text-amber-400" />
+            <QuickLink href="/admin/reportes" icon={FileSpreadsheet} title="Reportes" desc="Exportar datos CSV" color="bg-cyan-500/15 text-cyan-400" />
             <QuickLink href="/entrenador/dashboard" icon={Activity} title="Dashboard DT" desc="Vista entrenador" color="bg-primary/10 text-primary" />
           </div>
         </div>

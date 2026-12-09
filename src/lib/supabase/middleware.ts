@@ -39,6 +39,7 @@ export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   const isPublicPage =
+    pathname === "/" || // portada pública (con sesión, la página redirige al panel según el rol)
     pathname.startsWith("/login") ||
     pathname.startsWith("/registro") ||
     pathname.startsWith("/recuperar") ||
